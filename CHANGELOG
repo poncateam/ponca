@@ -1,5 +1,10 @@
 Ponca changelog
 
+Current head (TOOD)
+
+- API
+    - [fitting] Mean plane fit now provides a tangent plane
+
 --------------------------------------------------------------------------------
 Current head (v.2.0.alpha4 RC)
 
