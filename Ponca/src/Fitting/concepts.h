@@ -194,6 +194,7 @@ namespace Ponca
     concept ProvidesTangentPlaneBasis = requires(const T ct, typename T::VectorType v) {
         ct.tangentPlaneBasis();
 
+        { ct.tangentPlaneBasis().tangentPlaneBasisMat() } -> std::convertible_to<typename T::MatrixType>;
         { ct.tangentPlaneBasis().worldToTangentPlane(v, true) } -> std::same_as<typename T::VectorType>;
         { ct.tangentPlaneBasis().tangentPlaneToWorld(v, true) } -> std::same_as<typename T::VectorType>;
     };

@@ -39,6 +39,14 @@ typename CovariancePlaneFitImpl<DataPoint, _NFilter, T>::VectorType CovariancePl
                                                          _isPositionVector);
 }
 
+template <class DataPoint, class _NFilter, typename T>
+    requires COVARIANCE_PLANE_FIT_REQUIREMENTS
+typename CovariancePlaneFitImpl<DataPoint, _NFilter, T>::MatrixType CovariancePlaneFitImpl<
+    DataPoint, _NFilter, T>::tangentPlaneBasisMat() const
+{
+    return Base::m_solver.eigenvectors().transpose();
+}
+
 template <class DataPoint, class _NFilter, int DiffType, typename T>
     requires COVARIANCE_PLANE_DER_REQUIREMENTS
 FIT_RESULT CovariancePlaneDerImpl<DataPoint, _NFilter, DiffType, T>::finalize()

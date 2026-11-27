@@ -152,6 +152,8 @@ namespace Ponca
         PONCA_MULTIARCH inline VectorType tangentPlaneToWorld(const VectorType& _q,
                                                               bool _isPositionVector = true) const;
 
+        PONCA_MULTIARCH inline MatrixType tangentPlaneBasisMat() const;
+
         PONCA_MULTIARCH [[nodiscard]] inline bool operator==(
             const NormalDerivativeWeingartenEstimator<DataPoint, _NFilter, DiffType, T>& _other) const
         {
