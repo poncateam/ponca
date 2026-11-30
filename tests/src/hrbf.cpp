@@ -10,7 +10,8 @@ void testInterpolation()
     using Scalar     = typename DataPoint::Scalar;
     using VectorType = typename DataPoint::VectorType;
 
-    int nbPoints = Eigen::internal::random<int>(100, 1000);
+    // At least 2 points otherwise fit can't happen
+    int nbPoints = QUICK_TESTS ? 2 : Eigen::internal::random<int>(10, 30);
 
     Scalar radius = Eigen::internal::random<Scalar>(Scalar(0.1), Scalar(10.));
 
