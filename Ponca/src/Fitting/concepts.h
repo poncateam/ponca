@@ -149,26 +149,38 @@ namespace Ponca
         };
 
     template <typename T>
-    concept ProvidesHeightField = requires(const T ct, typename T::Scalar s, typename T::VectorType v) {
-        ct.heightField();
+    concept ProvidesHeightField =
+        requires(const T ct, typename T::Scalar s, typename T::VectorType v, typename T::Scalar& rs) {
+            ct.heightField();
 
-        { ct.heightField().height(s, s) } -> std::same_as<typename T::Scalar>;
-        { ct.heightField().h_uu() } -> std::same_as<const typename T::Scalar&>;
-        { ct.heightField().h_vv() } -> std::same_as<const typename T::Scalar&>;
-        { ct.heightField().h_uv() } -> std::same_as<const typename T::Scalar&>;
-        { ct.heightField().h_c() } -> std::same_as<const typename T::Scalar&>;
-        { ct.heightField().h_uu() } -> std::same_as<const typename T::Scalar&>;
-        { ct.heightField().h_uu() } -> std::same_as<const typename T::Scalar&>;
+            { ct.heightField().height(s, s) } -> std::same_as<typename T::Scalar>;
 
-        { ct.heightField().dh_du(s, s) } -> std::same_as<typename T::Scalar>;
-        { ct.heightField().dh_dv(s, s) } -> std::same_as<typename T::Scalar>;
-        { ct.heightField().d2h_duu(s, s) } -> std::same_as<typename T::Scalar>;
-        { ct.heightField().d2h_dvv(s, s) } -> std::same_as<typename T::Scalar>;
-        { ct.heightField().d2h_duv(s, s) } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().dh_du(s, s) } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().dh_dv(s, s) } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().d2h_duu(s, s) } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().d2h_dvv(s, s) } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().d2h_duv(s, s) } -> std::same_as<typename T::Scalar>;
 
-        { ct.heightField().heightTangentULocal(v) } -> std::same_as<typename T::VectorType>;
-        { ct.heightField().heightTangentVLocal(v) } -> std::same_as<typename T::VectorType>;
-    };
+            // Evaluation at the origin
+            { ct.heightField().dh_du() } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().dh_dv() } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().d2h_duu() } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().d2h_dvv() } -> std::same_as<typename T::Scalar>;
+            { ct.heightField().d2h_duv() } -> std::same_as<typename T::Scalar>;
+
+            // Returns derivatives components with a single function call.
+            // When derivatives are "hard" to compute, this allows fusing the loops into a single call.
+
+            // First order: (u, v, dh_du, dh_dv)
+            ct.heightField().dh(s, s, rs, rs);
+            ct.heightField().dh(rs, rs);
+            // Second (and first) order: (u, v, dh_du, dh_dv, d2h_duu, d2h_dvv, d2h_duv)
+            ct.heightField().d2h(s, s, rs, rs, rs, rs, rs);
+            ct.heightField().d2h(rs, rs, rs, rs, rs);
+
+            { ct.heightField().heightTangentULocal(v) } -> std::same_as<typename T::VectorType>;
+            { ct.heightField().heightTangentVLocal(v) } -> std::same_as<typename T::VectorType>;
+        };
 
     template <typename T>
     concept ProvidesMongePatch = requires(const T ct) { ct.mongePatchPrimitive(); };

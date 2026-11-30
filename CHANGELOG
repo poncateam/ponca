@@ -5,6 +5,7 @@ Current head (TOOD)
 - API
     - [fitting] Mean plane fit now provides a tangent plane
     - [fitting] Add Primitive Gradient Tangent Plane (#xxx)
+    - [fitting] Remove quadratic requirements on heightfileds and add batch derivatives (#xxx)
 
 --------------------------------------------------------------------------------
 Current head (v.2.0.alpha4 RC)
