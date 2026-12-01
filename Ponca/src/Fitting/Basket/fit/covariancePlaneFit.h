@@ -72,6 +72,8 @@ namespace Ponca
          */
         PONCA_MULTIARCH inline VectorType tangentPlaneToWorld(const VectorType& _q,
                                                               bool _isPositionVector = true) const;
+
+        PONCA_MULTIARCH inline MatrixType tangentPlaneBasisMat() const;
     }; // class CovariancePlaneFitImpl
 
     /// \brief Helper alias for Plane fitting on 3D points using CovariancePlaneFitImpl

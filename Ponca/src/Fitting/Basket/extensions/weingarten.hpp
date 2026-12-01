@@ -187,6 +187,14 @@ namespace Ponca
         return Base::getNeighborFrame().convertToGlobalBasis(m_tangentBasis * _lq, _isPositionVector);
     }
 
+    template <class DataPoint, class _NFilter, int DiffType, typename T>
+        requires NORMAL_DERIVATIVE_WEINGARTEN_ESTIMATOR_REQUIREMENTS
+    typename NormalDerivativeWeingartenEstimator<DataPoint, _NFilter, DiffType, T>::MatrixType
+    NormalDerivativeWeingartenEstimator<DataPoint, _NFilter, DiffType, T>::tangentPlaneBasisMat() const
+    {
+        return m_tangentBasis.transpose();
+    }
+
     namespace internal
     {
         ///////// WeingartenCurvatureEstimator
