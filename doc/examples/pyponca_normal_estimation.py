@@ -10,7 +10,7 @@ import numpy as np
 import pyponca
 
 points = np.random.uniform(-1, 1, (10000, 3))  # float64 point cloud of shape (N, 3)
-radii  = np.array([0.1])                       # A single radius, broadcast to every center
+radii  = 0.1                                   # A single radius, broadcast to every center
 
 fit = pyponca.CovariancePlaneFit()
 fit.setNeighborFilter(points, radii)           # One fit centered on each point
@@ -19,10 +19,10 @@ fit.addComputation(pyponca.Computation.MEAN_POSITION)
 
 output = fit.compute(pyponca.KDTree(points))
 
-normals     = np.from_dlpack(output.results[0])  # Shape (N, 3)
-barycenters = np.from_dlpack(output.results[1])  # Shape (N, 3)
+normals     = output.results[0]  # np array of shape (N, 3), as the inputs are np arrays
+barycenters = output.results[1]  # Shape (N, 3)
 
 # Fits with too few neighbors are UNDEFINED: only keep the stable ones
-stable  = np.from_dlpack(output.fitStatus) == pyponca.FitResult.STABLE
+stable  = output.fitStatus == pyponca.FitResult.STABLE
 normals = normals[stable]
 # [normal_estimation]

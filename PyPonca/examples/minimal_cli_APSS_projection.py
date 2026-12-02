@@ -25,11 +25,11 @@ def project_apss(pos, normals, scale):
     tree = pyponca.KDTree(pyponca.PointCloud(pos, normals))
 
     fit = pyponca.APSS()
-    fit.setNeighborFilter(pos, np.array([scale]), pyponca.Filters.SMOOTH_WEIGHT)
+    fit.setNeighborFilter(pos, scale, pyponca.Filters.SMOOTH_WEIGHT)
     fit.addComputation(pyponca.Computation.PROJECTION, pos)
     fit.addComputation(pyponca.Computation.GLS)
 
-    proj, gls = [np.from_dlpack(r) for r in fit.compute(tree).results]
+    proj, gls = fit.compute(tree).results
 
     # Fall back to original positions/normals for isolated points (NaN)
     valid = np.all(np.isfinite(proj), axis=1) & np.all(np.isfinite(gls[:, 2:5]), axis=1)

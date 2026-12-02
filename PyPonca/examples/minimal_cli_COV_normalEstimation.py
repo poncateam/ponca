@@ -26,10 +26,10 @@ def compute_pca_normals(pos, scale):
     tree = pyponca.KDTree(pyponca.PointCloud(pos))
 
     fit = pyponca.CovariancePlaneFit()
-    fit.setNeighborFilter(pos, np.array([scale]), pyponca.Filters.SMOOTH_WEIGHT)
+    fit.setNeighborFilter(pos, scale, pyponca.Filters.SMOOTH_WEIGHT)
     fit.addComputation(pyponca.Computation.PRIMITIVE_GRADIENT)
 
-    normals = np.from_dlpack(fit.compute(tree).results[0])
+    normals = fit.compute(tree).results[0]
 
     # Normalize and replace isolated points (NaN) with default +Z normal
     norms = np.linalg.norm(normals, axis=1, keepdims=True)

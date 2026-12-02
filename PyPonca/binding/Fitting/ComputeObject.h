@@ -200,6 +200,21 @@ public:
     }
 
     /**
+     * \brief Sets the neighborFilter informations, with the same radius for every filter
+     *
+     * The radius is stored in a single-element array on the device of the centers, then broadcast.
+     *
+     * \param _pos The position array
+     * \param _t The radius of every filter
+     */
+    void setNeighborFilter(const PyVectorArray<Point>& _pos, Scalar _t, const PyVectorArray<Point>& _normals)
+    {
+        auto radius = CreateDeviceArray<Scalar>({1}, _pos.device_type(), _pos.device_id());
+        CopyBytes(radius.data(), _pos.device_type(), &_t, nb::device::cpu::value, sizeof(Scalar));
+        setNeighborFilter(_pos, PyScalarArray<Point>(radius), _normals);
+    }
+
+    /**
      * \brief Adds a computation to be performed
      *
      * \param descriptor The description

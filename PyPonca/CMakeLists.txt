@@ -57,4 +57,4 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 install(TARGETS _pyponca DESTINATION pyponca)
-install(FILES pyponca/__init__.py DESTINATION pyponca)
+install(FILES pyponca/__init__.py pyponca/_backend.py DESTINATION pyponca)

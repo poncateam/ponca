@@ -28,7 +28,7 @@ Where to look for PyPonca usage:
      a `pyponca.PointCloud` and building a `pyponca.KDTree` spatial index once per model.
   2. `PoncaCurvatureApp.compute_and_update()` -> Configuring `pyponca.ASO`, setting a
      radius filter (`Filters.SMOOTH_WEIGHT`), registering multiple computations in a
-     single pass, and reading results back into NumPy via `np.from_dlpack()`.
+     single pass, and getting the results back as NumPy arrays (the library of the inputs).
 
 Input conventions:
   - Meshes (.ply, .obj, .off, .stl): vertex normals are computed by averaging
@@ -170,7 +170,7 @@ class PoncaCurvatureApp:
     def compute_and_update(self, preserve_state=True):
         """Run APSS projection, GLS, and ASO principal curvature estimation.
 
-        Unpacks Ponca DLPack buffers:
+        Unpacks Ponca results (np arrays, like the inputs):
           - `proj`: (N, 3) projected positions onto the local algebraic surface.
           - `gls`: (N, 5) array `[tau, kappa, eta_x, eta_y, eta_z]` (mean curvature & normal).
           - `curv`: (N, 8) array where `curv[:, 0]` is `k_min` and `curv[:, 1]` is `k_max`.
@@ -184,12 +184,12 @@ class PoncaCurvatureApp:
 
         # --- PyPonca Configuration & Execution ---
         fit = pyponca.ASO()
-        fit.setNeighborFilter(self.pos, np.array([radius]), pyponca.Filters.SMOOTH_WEIGHT)
+        fit.setNeighborFilter(self.pos, radius, pyponca.Filters.SMOOTH_WEIGHT)
         fit.addComputation(pyponca.Computation.PROJECTION, self.pos)
         fit.addComputation(pyponca.Computation.GLS)
         fit.addComputation(pyponca.Computation.PRINCIPAL_CURVATURE)
 
-        proj, gls, curv = [np.from_dlpack(r) for r in fit.compute(self.tree).results]
+        proj, gls, curv = fit.compute(self.tree).results
         # -------------------------------------------
 
         kappa_gls = gls[:, 1]

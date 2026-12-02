@@ -190,8 +190,17 @@ void RegisterComputeObjects(nb::module_& m, std::set<std::string>& list)
         const std::string newname = basename + PointCloud::PointName + (found ? "" : _NF::name);
         auto pyco                 = nb::class_<PyCo>(m, newname.c_str());
         pyco.def(nb::init<>());
-        pyco.def("setNeighborFilter", &PyCo::setNeighborFilter, nb::arg("centers"), nb::arg("radius"),
-                 nb::arg("normal").none());
+
+        // setNeighborFilter has two overloads nanobind can not distinguish; we need to explicitely cast them
+        using ArraySetter  = void (PyCo::*)(const PyVectorArray<typename PyCo::Point>&,
+                                            const PyScalarArray<typename PyCo::Point>&,
+                                            const PyVectorArray<typename PyCo::Point>&);
+        using ScalarSetter = void (PyCo::*)(const PyVectorArray<typename PyCo::Point>&, typename PyCo::Scalar,
+                                            const PyVectorArray<typename PyCo::Point>&);
+        pyco.def("setNeighborFilter", static_cast<ArraySetter>(&PyCo::setNeighborFilter), nb::arg("centers"),
+                 nb::arg("radius"), nb::arg("normal").none());
+        pyco.def("setNeighborFilter", static_cast<ScalarSetter>(&PyCo::setNeighborFilter), nb::arg("centers"),
+                 nb::arg("radius"), nb::arg("normal").none());
         pyco.def("addComputation", &addComputation<PyCo>, nb::arg("id"), nb::arg("data").none());
         pyco.def("compute", &computeRawPointCloud<PyCo, PointCloud>);
         pyco.def("compute", &computeKDTree<PyCo, PyKDTree<PointCloud>>);

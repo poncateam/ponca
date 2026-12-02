@@ -25,10 +25,10 @@ def compute_principal_curvatures(pos, normals, scale):
     tree = pyponca.KDTree(pyponca.PointCloud(pos, normals))
 
     fit = pyponca.ASO()
-    fit.setNeighborFilter(pos, np.array([scale]), pyponca.Filters.SMOOTH_WEIGHT)
+    fit.setNeighborFilter(pos, scale, pyponca.Filters.SMOOTH_WEIGHT)
     fit.addComputation(pyponca.Computation.PRINCIPAL_CURVATURE)
 
-    curv = np.from_dlpack(fit.compute(tree).results[0])
+    curv = fit.compute(tree).results[0]
     k2_min, k1_max = curv[:, 0], curv[:, 1]
     kmean = 0.5 * (k1_max + k2_min)
     return k1_max, k2_min, kmean

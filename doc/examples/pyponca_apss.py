@@ -24,9 +24,7 @@ fit.setNeighborFilter(queries, radii, pyponca.Filters.SMOOTH_WEIGHT)
 fit.addComputation(pyponca.Computation.PROJECTION, queries)  # Project each query on its own fit
 fit.addComputation(pyponca.Computation.GLS)
 
-projection, gls = fit.compute(tree).results
-
-projection = np.from_dlpack(projection)               # Shape (M, 3)
-gls        = np.from_dlpack(gls)                      # Shape (M, 2 + 3): tau, kappa, eta
-kappa      = gls[:, 1]                                # Curvature
+# np inputs: results are np arrays
+projection, gls = fit.compute(tree).results          # Shapes (M, 3) and (M, 2 + 3): tau, kappa, eta
+kappa = gls[:, 1]                                    # Curvature
 # [apss]

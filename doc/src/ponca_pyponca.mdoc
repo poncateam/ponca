@@ -45,7 +45,9 @@ namespace Ponca
        called *compute objects* in the following. The full list is available in `pyponca.ComputeObjectList`,
      - `pyponca.Filters`: the neighbor filter (weighting scheme) to use,
      - `pyponca.Computation`: the list of quantities that can be extracted from a fit,
-     - `pyponca.FitResult`: the status of a fit (`STABLE`, `UNSTABLE` or `UNDEFINED`).
+     - `pyponca.FitResult`: the status of a fit (`STABLE`, `UNSTABLE` or `UNDEFINED`),
+     - `pyponca.set_backend` and `pyponca.get_backend`: the library results are returned in (see
+       \ref pyponca_manual_backends).
 
     Unlike the C++ API, a compute object is not fitted once and then queried. Instead, the user describes, ahead of
     time, <b>all</b> the neighborhoods to process and <b>all</b> the quantities to extract. A single call to
@@ -88,8 +90,9 @@ namespace Ponca
 
     %PyPonca relies on <a href="https://nanobind.readthedocs.io/" target="_blank">nanobind</a> and the
     <a href="https://dmlc.github.io/dlpack/latest/" target="_blank">DLPack</a> protocol: inputs can be any array
-    exposing DLPack (NumPy, PyTorch, TensorFlow, JAX, CuPy, ...), and outputs are DLPack arrays that can be converted
-    without copy using the `from_dlpack` function of the target library.
+    exposing DLPack (NumPy, PyTorch, TensorFlow, JAX, CuPy, ...). Outputs are returned, without copy, in the library of
+    the inputs (NumPy, PyTorch, JAX or CuPy), or as raw DLPack arrays for other libraries
+    (see \ref pyponca_manual_backends):
 
     \snippet pyponca_torch.py torch
 
@@ -141,9 +144,9 @@ namespace Ponca
     `rangeNeighbors` has two overloads:
      - `rangeNeighbors(pos, radius)`, with `pos` of shape `(D,)` and `radius` a scalar: returns a 1D `int64` array
        containing the indices of the points within the ball,
-     - `rangeNeighbors(pos, radii)`, with `pos` of shape `(M, D)` and `radii` of shape `(M,)` (or `(1,)`, broadcast to
-       every query): returns an `int64` array of shape `(M, K)`, where `K` is the largest neighborhood size. Each row
-       is padded with `-1`.
+     - `rangeNeighbors(pos, radii)`, with `pos` of shape `(M, D)` and `radii` of shape `(M,)`, or a scalar (or an
+       array of shape `(1,)`) broadcast to every query: returns an `int64` array of shape `(M, K)`, where `K` is the
+       largest neighborhood size. Each row is padded with `-1`.
 
     When given to `compute`, a `KDTree` restricts each fit to the points returned by `rangeNeighbors(center, radius)`.
     When using a plain `PointCloud` without `KDTree`, every point of the cloud needs to be visited for every fit and the
@@ -208,8 +211,9 @@ namespace Ponca
     `setNeighborFilter(centers, radii, nf, normals)` describes the set of neighborhoods to process: one independent
     fit is performed for each center.
      - `centers` is an array of shape `(M, D)`. `M` does not need to match the size of the point cloud.
-     - `radii` is a 1D array of shape `(M,)`, or of shape `(1,)` to use the same radius for every center. A plain
-       python scalar is not accepted: use `np.array([r])`.
+     - `radii` is a 1D array of shape `(M,)`, or a scalar (python or NumPy number, or an array of shape `(1,)`) to use
+       the same radius for every center. A scalar is stored on the device of `centers`, so `fit.setNeighborFilter(
+       centers, 0.1)` also works with CUDA centers.
      - `nf` is the weighting scheme, among the `pyponca.Filters` listed below.
      - `normals` is an array of shape `(M, D)` holding one normal per center. It is only used by the CNC methods,
        see below.
@@ -269,7 +273,8 @@ namespace Ponca
      - `results`: a list containing one array per call to `addComputation`, in the same order,
      - `fitStatus`: an `int32` array of shape `(M,)` holding the status of each fit, as a `pyponca.FitResult` value.
 
-    All arrays are DLPack-compatible and allocated on the same device as the point cloud:
+    All arrays are allocated on the same device as the point cloud, and returned in the library of the inputs (see
+    \ref pyponca_manual_backends):
 
     \snippet pyponca_user_manual.py results
 
@@ -287,6 +292,44 @@ namespace Ponca
 
     \snippet pyponca_user_manual.py fit_status
 
+    \subsubsection pyponca_manual_backends Output backends
+
+    The *backend* is the library that `compute` and `KDTree` queries (e.g. `rangeNeighbors`) return their arrays in.
+    The binding itself returns DLPack arrays: the backend converts them with the `from_dlpack` function of the
+    selected library, which does not copy the data on its own device. Converted arrays own their data, and remain valid
+    after the compute object, the point cloud and the KD-tree are deleted.
+
+    | Backend            | Results are                                       | Supported devices |
+    |--------------------|---------------------------------------------------|-------------------|
+    | `"auto"` (default) | in the library of the inputs (see below)          | -                 |
+    | `"numpy"`          | `numpy.ndarray`                                   | CPU               |
+    | `"torch"`          | `torch.Tensor`                                    | CPU, CUDA         |
+    | `"jax"`            | `jax.Array`                                       | CPU, CUDA         |
+    | `"cupy"`           | `cupy.ndarray`                                    | CUDA              |
+    | `"dlpack"`, `None` | raw DLPack arrays, as returned by the binding     | Any               |
+
+    The backend is selected, by order of priority:
+     1. by the `backend` argument of `compute` or of a `KDTree` query, for this call only,
+     2. by `pyponca.set_backend`, for every following call, unless it is `"auto"`,
+     3. in `"auto"` mode, by the library of the input arrays: the centers given to `setNeighborFilter` for `compute`
+        (the arguments for `KDTree` queries) first, then the arrays the point cloud or the KD-tree was built from.
+        `toDevice(array)` also takes the library of `array`, so that a tree built from NumPy arrays and sent to the
+        device of a PyTorch tensor returns PyTorch tensors,
+     4. when the library of the inputs is not one of the above (e.g. TensorFlow), arrays are returned as raw DLPack
+        arrays, to be converted with the `from_dlpack` function of that library.
+
+    \snippet pyponca_user_manual.py backends
+
+    `set_backend` changes a global setting, shared by every thread. Prefer the `backend` argument to change the
+    backend for a single call.
+
+    A library must be able to access the device the results are stored on: NumPy can not hold CUDA arrays, and CuPy
+    can not hold CPU arrays. For `compute`, this is checked before computing, and a `RuntimeError` listing the
+    backends supporting this device is raised. It can happen when a point cloud built from NumPy arrays is sent to the
+    GPU with a device type (`toDevice(2)`): select another backend, or send it with an array of the target library
+    (`toDevice(tensor)`). The libraries are only imported when a conversion to them is needed: selecting the backend
+    of a library that is not installed raises an `ImportError` when results are converted.
+
     \subsubsection pyponca_manual_errors Errors
 
     The main errors raised by the binding are listed below. The arguments of a compute object are only checked when
@@ -295,18 +338,21 @@ namespace Ponca
        not available in this dimension),
      - `TypeError`: an array does not match the expected dtype or shape of the selected specialization,
      - `RuntimeError`: invalid computation for the method, missing call to `addComputation`, device mismatch
-       between the point cloud and the other arrays, or operation not available on the device of the arrays (see
-       \ref pyponca_manual_cuda),
+       between the point cloud and the other arrays, operation not available on the device of the arrays (see
+       \ref pyponca_manual_cuda), or output backend that can not access the device of the results (see
+       \ref pyponca_manual_backends),
      - `ValueError`: invalid neighborhoods (mismatching shapes or devices between `centers`, `radii` and `normals`,
        or missing `normals` for a CNC method), or invalid input for a computation (missing input for `PROJECTION`,
-       unexpected input for `MEAN_POSITION`, ...).
+       unexpected input for `MEAN_POSITION`, ...), or unknown backend name,
+     - `ImportError`: the library of the selected backend is not installed.
 
     \subsubsection pyponca_manual_cuda CUDA devices
 
     When %PyPonca is compiled with CUDA support (`pyponca.WithCUDA` is `True`), every array of a
     computation can be stored on a CUDA device instead (CuPy, PyTorch, ... arrays). The API is the same: `compute`
     runs one CUDA thread per filter center, and returns its results on the device of the point cloud. All arrays must
-    be stored on the same device, mixing CPU and CUDA arrays raises a `RuntimeError`.
+    be stored on the same device, mixing CPU and CUDA arrays raises a `RuntimeError`. Results stay on the device: the
+    backend must support it (see \ref pyponca_manual_backends).
 
     Unlike NumPy, some libraries (e.g., CuPy) cannot compare arrays containing `pyponca.FitResult` values. It might be
     needed to convert them first, e.g. `status == int(pyponca.FitResult.STABLE)`.
@@ -347,7 +393,8 @@ namespace Ponca
        <a href="https://nanobind.readthedocs.io/" target="_blank">nanobind</a>. `Common/` holds the point cloud and
        the mangling functions, `Fitting/` the compute objects and computations, and `SpatialPartitioning/` the
        KD-tree,
-     - `pyponca/`: the Python package, which dispatches calls to the C++ module `pyponca._pyponca`,
+     - `pyponca/`: the Python package, which dispatches calls to the C++ module `pyponca._pyponca` (`__init__.py`),
+       and converts its results to the output backend (`_backend.py`, see \ref pyponca_manual_backends),
      - `tests/`: the test suites, see \ref pyponca_tests.
 
     `PyPonca/CMakeLists.txt` builds the `_pyponca` extension module, and is enabled by the `PONCA_CONFIGURE_PYPONCA`
