@@ -9,6 +9,9 @@ All examples require `pyponca` and `numpy`. Depending on the script you want to 
 # Core dependencies (minimal CLI scripts)
 pip install numpy trimesh
 
+# CUDA example (minimal_cli_APSS_cuda_projection.py)
+pip install torch
+
 # Visualization & notebook dependencies
 pip install matplotlib polyscope jupyter
 ```
@@ -26,10 +29,11 @@ The notebook `demo_normal_and_curvature.ipynb` demonstrates how to:
 4. Save the modified point cloud as a `.ply` file that can be opened with standard software (MeshLab or CloudCompare).
 
 ## Minimal CLI scripts
-Three scripts demonstrate simple command-line tools:
+Four scripts demonstrate simple command-line tools:
 - `minimal_cli_COV_normalEstimation.py`: takes a point cloud without normals as input, and computes unoriented normals using Principal Component Analysis (PCA).
 - `minimal_cli_principal_curvatures.py`: takes an oriented point cloud or mesh as input, and computes principal curvatures (`k1`, `k2`, and `kmean`) using the Algebraic Shape Operator (ASO).
 - `minimal_cli_APSS_projection.py`: takes an oriented point cloud or mesh as input, and projects the geometry onto the reconstructed Algebraic Point Set Surface (APSS).
+- `minimal_cli_APSS_cuda_projection.py`: same as `minimal_cli_APSS_projection.py`, with every fit running on a CUDA device. It shows how to send the KD-tree to the GPU with `toDevice`, and gets the results back as PyTorch tensors. Requires `torch`, a CUDA device, and PyPonca compiled with CUDA support.
 
 ## Advanced scripts
 These scripts demonstrate more complete workflows:
