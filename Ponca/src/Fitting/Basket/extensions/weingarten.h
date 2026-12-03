@@ -22,10 +22,15 @@ namespace Ponca
     /*!
         \brief Compute a Weingarten map from fundamental forms.
 
-        The Weingarten map, also called Shape Operator, is defined in its matrix form as
-        \f[ \text{W} = \text{F}_\text{I}^{-1}\text{F}_\text{II}, \f]
+        The Weingarten map is defined in its matrix form as
+        \f[ \text{W} = -\text{F}_\text{I}^{-1}\text{F}_\text{II}, \f]
         with \f$\text{F}_\text{I}, \text{F}_\text{II}\f$ the first and second fundamental forms,
         respectively.
+
+        \note \f$\text{F}_\text{I}^{-1}\text{F}_\text{II}\f$ is the classical shape operator, which equals
+        \f$-dN\f$. It is negated to follow the convention of the other curvature estimators of Ponca
+        (\f$\text{W} = dN\f$, eg. NormalDerivativeWeingartenEstimator): a sphere with outward normals has positive
+        curvatures.
 
         \see WeingartenCurvatureEstimator and WeingartenCurvatureEstimatorDer to compute curvatures from the
         weingarten map
