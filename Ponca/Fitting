@@ -46,6 +46,7 @@
 #include "src/Fitting/Basket/fit/orientedSphereFit.h"
 #include "src/Fitting/Basket/fit/primitiveGradientPlaneFit.h"
 #include "src/Fitting/Basket/fit/waveJets.h"
+#include "src/Fitting/Basket/fit/varifolds.h"
 #ifndef __CUDACC__
 #    include "src/Fitting/Basket/fit/unorientedSphereFit.h"
 #endif
