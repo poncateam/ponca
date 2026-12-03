@@ -304,6 +304,72 @@ namespace Ponca
     }; // class CompactExpWeightKernel
 
     /*!
+        \brief Compact bump WeightKernel defined in \f$\left[0 : 1\right]\f$:
+        \f$ w(x) = C e^{-\frac{1}{1 - x^2}} \f$
+    */
+    template <typename _Scalar>
+    class BumpWeightKernel
+    {
+    public:
+        /*! \brief Scalar type defined outside the class*/
+        using Scalar = _Scalar;
+
+        /// \brief The kernel is compact and shall not be evaluated outside of the scale bounds.
+        static constexpr bool isCompact = true;
+
+        /*! \brief Normalization constant stored as double for compatibility with other types
+         * https://www.wolframalpha.com/input?i=1+%2F+%28Integral+from+0+to+1+of+exp%28-1%2F%281-x%C2%B2%29%29%29
+         */
+        static constexpr double normalization = 4.5045672420871620209995625111196614601483908765775334053474405886;
+
+        // Functor
+        /*! \brief Defines the bump weighting function \f$ w(x) = C e^{-\frac{1}{1 - x^2}} \f$ */
+        PONCA_MULTIARCH [[nodiscard]] inline Scalar f(const Scalar& _x) const
+        {
+            PONCA_MULTIARCH_STD_MATH(exp);
+            // Avoid divide by 0
+            if (_x >= Scalar(1))
+                return Scalar(0);
+
+            const Scalar d = Scalar(1) - _x * _x;
+            return Scalar(normalization) * exp(-Scalar(1) / d);
+        }
+        /*! \brief Defines the bump first order weighting function
+         * \f$ \nabla w(x) = -C \frac{2x}{(1 - x^2)^2} e^{-\frac{1}{1 - x^2}} \f$
+         */
+        PONCA_MULTIARCH [[nodiscard]] inline Scalar df(const Scalar& _x) const
+        {
+            PONCA_MULTIARCH_STD_MATH(exp);
+            // Avoid divide by 0
+            if (_x >= Scalar(1))
+                return Scalar(0);
+
+            const Scalar d = Scalar(1) - _x * _x;
+            return -Scalar(2) * Scalar(normalization) * _x * exp(-Scalar(1) / d) / (d * d);
+        }
+        /*! \brief Defines the bump second order weighting function
+         * \f$ \nabla^2 w(x) = C \frac{2 (3x^4 - 1)}{(1 - x^2)^4} e^{-\frac{1}{1 - x^2}} \f$
+         */
+        PONCA_MULTIARCH [[nodiscard]] inline Scalar ddf(const Scalar& _x) const
+        {
+            PONCA_MULTIARCH_STD_MATH(exp);
+            // Avoid divide by 0
+            if (_x >= Scalar(1))
+                return Scalar(0);
+
+            const Scalar v = _x * _x;
+            const Scalar d = Scalar(1) - v;
+            return Scalar(2) * Scalar(normalization) * (Scalar(3) * v * v - Scalar(1)) * exp(-Scalar(1) / d) /
+                   (d * d * d * d);
+        }
+
+        //! \brief #df is defined and valid on the definition interval
+        static constexpr bool isDValid = true;
+        //! \brief #ddf is defined and valid on the definition interval
+        static constexpr bool isDDValid = true;
+    }; // class BumpWeightKernel
+
+    /*!
         \brief Non-compact Gaussian WeightKernel
 
         \note This is not a distribution, thus the kernel is not normalized in order to have \f$f(0)=1\f$.
