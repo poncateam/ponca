@@ -20,7 +20,7 @@ namespace Ponca
         internally to relatively to the evaluation position using #CenteredNeighborhoodFrame.
 
         \tparam DataPoint Type of input points.
-        \tparam WeightKernel 1d function used to compute the weight depending on the distance between query point and
+        \tparam _WeightKernel 1d function used to compute the weight depending on the distance between query point and
        the basis center. If `WeightKernel::isCompact == true`, the distance to the basis center is checked against the
        scale parameter, and any point whose distance is larger than the scale will be assigned with a weight of \f$0\f$.
        For non-compact (ie. global) kernels, the weights are computed for all points.
@@ -29,7 +29,7 @@ namespace Ponca
 
         \warning DistWeightFunc assumes that the evaluation scale t is strictly positive, but the valus is not checked
     */
-    template <class _DataPoint, class WeightKernel>
+    template <class _DataPoint, class _WeightKernel>
     class DistWeightFilter : public CenteredNeighborhoodFrame<_DataPoint>
     {
     public:
@@ -45,8 +45,10 @@ namespace Ponca
         using WeightReturnType = PONCA_MULTIARCH_CU_STD_NAMESPACE(pair)<Scalar, VectorType>;
         /// \brief Frame used to express the neighbors locally
         using NeighborhoodFrame = CenteredNeighborhoodFrame<DataPoint>;
+        /// \brief 1D function applied to weight queries (alias to _WeightKernel template parameter)
+        using WeightKernel = _WeightKernel;
         /// \brief Flag indicating if the weighting kernel is compact of not
-        static constexpr bool isCompact = WeightKernel::isCompact;
+        static constexpr bool isCompact = _WeightKernel::isCompact;
 
         /*!
             \brief Constructor that defines the current evaluation scale
@@ -99,7 +101,7 @@ namespace Ponca
         */
         PONCA_MULTIARCH [[nodiscard]] inline VectorType spacedw(const VectorType& _q,
                                                                 const DataPoint& /*attributes*/) const
-            requires KernelProvidesFirstOrderDerivative<WeightKernel>;
+            requires KernelProvidesFirstOrderDerivative<_WeightKernel>;
 
         /*!
             \brief Second order derivative in space (for each spatial dimension \f$\mathsf{x})\f$
@@ -124,7 +126,7 @@ namespace Ponca
         */
         PONCA_MULTIARCH [[nodiscard]] inline MatrixType spaced2w(const VectorType& _q,
                                                                  const DataPoint& /*attributes*/) const
-            requires KernelProvidesSecondOrderDerivative<WeightKernel>;
+            requires KernelProvidesSecondOrderDerivative<_WeightKernel>;
 
         /*!
             \brief First order derivative in scale  \f$t\f$
@@ -141,7 +143,7 @@ namespace Ponca
             \warning Requires \f$\nabla w(x)\f$ to be valid
         */
         PONCA_MULTIARCH [[nodiscard]] inline Scalar scaledw(const VectorType& _q, const DataPoint& /*attributes*/) const
-            requires KernelProvidesFirstOrderDerivative<WeightKernel>;
+            requires KernelProvidesFirstOrderDerivative<_WeightKernel>;
 
         /*!
             \brief Second order derivative in scale  \f$t\f$
@@ -163,7 +165,7 @@ namespace Ponca
         */
         PONCA_MULTIARCH [[nodiscard]] inline Scalar scaled2w(const VectorType& _q,
                                                              const DataPoint& /*attributes*/) const
-            requires KernelProvidesSecondOrderDerivative<WeightKernel>;
+            requires KernelProvidesSecondOrderDerivative<_WeightKernel>;
         /*!
             \brief Cross derivative in scale \f$t\f$ and in space (for each spatial dimension \f$\mathsf{x})\f$
 
@@ -185,17 +187,20 @@ namespace Ponca
         */
         PONCA_MULTIARCH [[nodiscard]] inline VectorType scaleSpaced2w(const VectorType& _q,
                                                                       const DataPoint& /*attributes*/) const
-            requires KernelProvidesSecondOrderDerivative<WeightKernel>;
+            requires KernelProvidesSecondOrderDerivative<_WeightKernel>;
 
         /*! \brief Access to the evaluation scale set during the initialization */
         PONCA_MULTIARCH [[nodiscard]] inline Scalar evalScale() const { return m_t; }
+
+        /*! \brief Read access to the weight kernel */
+        PONCA_MULTIARCH [[nodiscard]] inline const WeightKernel& weightKernel() const { return m_wk; }
 
         PONCA_MULTIARCH [[nodiscard]] inline NeighborhoodFrame& frame() { return *this; }
         PONCA_MULTIARCH [[nodiscard]] inline const NeighborhoodFrame& frame() const { return *this; }
 
     protected:
-        Scalar m_t;        /*!< \brief Evaluation scale */
-        WeightKernel m_wk; /*!< \brief 1D function applied to weight queries */
+        Scalar m_t;         /*!< \brief Evaluation scale */
+        _WeightKernel m_wk; /*!< \brief 1D function applied to weight queries */
 
     }; // class DistWeightFunc
 

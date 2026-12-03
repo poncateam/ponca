@@ -32,6 +32,27 @@ namespace Ponca
     };
 
     template <typename T>
+    concept ProvidesWeightKernel = requires(const T ct) {
+        typename T::WeightKernel;
+        { ct.weightKernel() } -> std::same_as<const typename T::WeightKernel&>;
+    };
+
+    template <typename T>
+    concept ProvidesScaleDerivative = (T::isScaleDer() && T::derDimension() > 0);
+
+    template <typename T>
+    concept ProvidesSpaceDerivative = (T::isSpaceDer() && T::derDimension() > 0);
+
+    template <typename T>
+    concept ProvidesDerivatives = (ProvidesScaleDerivative<T> || ProvidesSpaceDerivative<T>);
+
+    template <typename K>
+    concept KernelProvidesFirstOrderDerivative = K::isDValid;
+
+    template <typename K>
+    concept KernelProvidesSecondOrderDerivative = K::isDDValid;
+
+    template <typename T>
     concept ProvidesNeighborhoodFilter = ProvidesCommonTypes<T> && IsNeighborhoodFilter<typename T::NeighborFilter> &&
                                          IsNeighborhoodFrame<typename T::NeighborFilter> && requires(T t, const T ct) {
                                              t.getNeighborFilter();

@@ -6,20 +6,6 @@
 
 namespace Ponca
 {
-    template <typename T>
-    concept ProvidesScaleDerivative = (T::isScaleDer() && T::derDimension() > 0);
-
-    template <typename T>
-    concept ProvidesSpaceDerivative = (T::isSpaceDer() && T::derDimension() > 0);
-
-    template <typename T>
-    concept ProvidesDerivatives = (ProvidesScaleDerivative<T> || ProvidesSpaceDerivative<T>);
-
-    template <typename K>
-    concept KernelProvidesFirstOrderDerivative = K::isDValid;
-
-    template <typename K>
-    concept KernelProvidesSecondOrderDerivative = K::isDDValid;
     /// \brief This concept if currently only used a base concept for ProvidesBasketUnitBase
     ///
     /// \fixme Find a way to make the methods getCurrentState, isStable and isReady accessible outside of the Basket.
