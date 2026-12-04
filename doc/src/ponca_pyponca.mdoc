@@ -29,6 +29,8 @@ namespace Ponca
         python -c "import pyponca"
     \endcode
 
+    \note Usage in Jupiter notebooks is illustrated in the `PyPonca/examples` folder.
+
     When a CUDA compiler is found, the library is compiled with CUDA support (see \ref pyponca_manual_cuda). This
     compilation is much longer (several minutes) and requires more memory (around 16 GB). It can be disabled with:
 
@@ -75,8 +77,8 @@ namespace Ponca
     \subsubsection pyponca_api_apss Example: APSS projection and curvature
 
     Oriented methods, such as APSS, require normals. Here, a sphere is fitted around a set of query locations, the
-    locations are projected onto the fitted surface, and the GLS parameters (which contain a curvature estimate) are
-    extracted.
+    locations are projected onto the fitted surface, and the GLS parameters (which contain a mean curvature estimate)
+    are extracted.
 
     \snippet pyponca_apss.py apss
 
@@ -124,8 +126,8 @@ namespace Ponca
     `toDevice(device, device_id = 0)` returns a copy of a point cloud on a device, in any direction (CPU to GPU, GPU to
     CPU, ...). `device` is either a DLPack device type (`1` for the CPU, `2` for CUDA), or any array exposing
     `__dlpack_device__`, whose device is then used. Positions and normals are copied with their strides (missing
-    normals are not expanded), and the original point cloud is left unchanged. The `device_type` and `device_id` attributes tell where a point cloud
-    is stored.
+    normals are not expanded), and the original point cloud is left unchanged. The `device_type` and `device_id`
+    attributes tell where a point cloud is stored.
 
     When no normals are given, they are set to the null vector. Methods that rely on normals (such as `APSS`,
     `MeanNormal`, ...) will then return meaningless values.
@@ -277,6 +279,10 @@ namespace Ponca
     \ref pyponca_manual_backends):
 
     \snippet pyponca_user_manual.py results
+
+    \note `output` is always a list even if only one computation is performed. Thus, it is recommended to access
+    elements using brackets `[0]`, even if it is not required in practice when the computation returns an array of
+    Scalar values, as `output` is shaped as `(1, N)` and can be interpreted as `(N)` by Python.
 
     `pyponca.FitResult` is an integer enumeration mirroring Ponca::FIT_RESULT, so its values compare directly with
     `fitStatus` (and `pyponca.FitResult(int(s))` gives the name of a status `s`):
