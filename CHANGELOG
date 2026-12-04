@@ -53,6 +53,9 @@ Current head (v.2.0.alpha4 RC)
     - [ci] Disable instantiation in debug compilation (#359)
     - [ci] Split ctest coverage and codecov (#359) 
 
+- Dependencies
+    - [doc] Update doxygen-awesome-css (#367)
+
 --------------------------------------------------------------------------------
 v.2.0.alpha3
 This release introduces major technical refactorings: modification of the requirement library using cpp20::concepts,
