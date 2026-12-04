@@ -17,16 +17,18 @@ pip install matplotlib polyscope jupyter
 ```
 
 ## Jupyter notebook
-The notebook `demo_normal_and_curvature.ipynb` demonstrates how to:
-1. Load a point cloud using `trimesh`
-2. Estimate normals using `CovariancePlaneFit`
-3. Compute non-oriented algebraic point set surfaces, and extract:
-    - the smoothed point cloud
-    - the smoothed normals (unoriented)
-    - point-wise attributes:
-        - distance between the input and projected points
-        - mean curvature estimated using the Growing Least Squares (GLS) approach
-4. Save the modified point cloud as a `.ply` file that can be opened with standard software (MeshLab or CloudCompare).
+Two notebooks demonstrate how to build comprehensive workflows using PyPonca:
+- `demo_2dfit.ipynb` use interactive widgets to display scalar fields fitted on a 2d point cloud using different approaches and at different scales
+- `demo_normal_and_curvature.ipynb` demonstrates how to:
+  1. Load a point cloud using `trimesh`
+  2. Estimate normals using `CovariancePlaneFit`
+  3. Compute non-oriented algebraic point set surfaces, and extract:
+      - the smoothed point cloud
+      - the smoothed normals (unoriented)
+      - point-wise attributes:
+          - distance between the input and projected points
+          - mean curvature estimated using the Growing Least Squares (GLS) approach
+  4. Save the modified point cloud as a `.ply` file that can be opened with standard software (MeshLab or CloudCompare).
 
 ## Minimal CLI scripts
 Four scripts demonstrate simple command-line tools:
