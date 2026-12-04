@@ -174,6 +174,18 @@ namespace Ponca
     concept ProvidesMongePatch = requires(const T ct) { ct.mongePatchPrimitive(); };
 
     template <typename T>
+    concept ProvidesParabolicCylinder = requires(T t, const T ct, typename T::Scalar s, typename T::Vector2 v2) {
+        ct.parabolicCylinder();
+
+        t.parabolicCylinder().setParabolicCylinder(s, v2, s, v2);
+        { ct.parabolicCylinder().c() } -> std::convertible_to<typename T::Scalar>;
+        { ct.parabolicCylinder().l() } -> std::convertible_to<typename T::Vector2>;
+        { ct.parabolicCylinder().a() } -> std::convertible_to<typename T::Scalar>;
+        { ct.parabolicCylinder().axisDirection() } -> std::convertible_to<typename T::VectorType>;
+        { ct.parabolicCylinder().bendingDirection() } -> std::convertible_to<typename T::VectorType>;
+    };
+
+    template <typename T>
     concept ProvidesPositionCovariance = requires(const T ct) {
         ct.covarianceBase();
 

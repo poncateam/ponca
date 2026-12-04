@@ -31,6 +31,7 @@
 #include "src/Fitting/Basket/primitive/linePrimitive.h"
 #include "src/Fitting/Basket/primitive/plane.h"
 #include "src/Fitting/Basket/primitive/algebraicSphere.h"
+#include "src/Fitting/Basket/primitive/parabolicCylinder.h"
 
 // Fitting tools
 #include "src/Fitting/Basket/tools/mean.h"
@@ -42,6 +43,7 @@
 #include "src/Fitting/Basket/fit/covariancePlaneFit.h"
 #include "src/Fitting/Basket/fit/covarianceLineFit.h"
 #include "src/Fitting/Basket/fit/mongePatch.h"
+#include "src/Fitting/Basket/fit/parabolicCylinderFit.h"
 #include "src/Fitting/Basket/fit/sphereFit.h"
 #include "src/Fitting/Basket/fit/orientedSphereFit.h"
 #ifndef __CUDACC__
