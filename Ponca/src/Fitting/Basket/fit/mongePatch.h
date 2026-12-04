@@ -100,8 +100,12 @@ namespace Ponca
         PONCA_MULTIARCH inline void firstFundamentalFormComponents(Scalar& E, Scalar& F, Scalar& G) const
         {
             PONCA_MULTIARCH_STD_MATH(sqrt);
-            const VectorType fu{Base::dh_du(), Scalar(1), Scalar(0)};
-            const VectorType fv{Base::dh_dv(), Scalar(0), Scalar(1)};
+
+            Scalar du, dv;
+            Base::dh(du, dv);
+
+            const VectorType fu{du, Scalar(1), Scalar(0)};
+            const VectorType fv{dv, Scalar(0), Scalar(1)};
             E = fu.dot(fu);
             F = fu.dot(fv);
             G = fv.dot(fv);
@@ -110,9 +114,12 @@ namespace Ponca
         PONCA_MULTIARCH inline void secondFundamentalFormComponents(Scalar& L, Scalar& M, Scalar& N) const
         {
             PONCA_MULTIARCH_STD_MATH(sqrt);
-            const VectorType fuu{Base::d2h_duu(), Scalar(0), Scalar(0)};
-            const VectorType fuv{Base::d2h_duv(), Scalar(0), Scalar(0)};
-            const VectorType fvv{Base::d2h_dvv(), Scalar(0), Scalar(0)};
+            Scalar du, dv, duu, dvv, duv;
+            Base::d2h(du, dv, duu, dvv, duv);
+
+            const VectorType fuu{duu, Scalar(0), Scalar(0)};
+            const VectorType fuv{duv, Scalar(0), Scalar(0)};
+            const VectorType fvv{dvv, Scalar(0), Scalar(0)};
             const VectorType fn = primitiveGradientLocal().normalized();
 
             L = fuu.dot(fn);

@@ -34,8 +34,12 @@ namespace Ponca
     {
         PONCA_FITTING_DECLARE_DEFAULT_TYPES
         PONCA_FITTING_DECLARE_MATRIX_TYPE
+    protected:
+        MatrixType m_planeBasis;
+
     public:
         PONCA_EXPLICIT_BASKET_CAST_OPERATORS(MeanPlaneFitImpl, meanPlaneFit)
+        PONCA_EXPLICIT_BASKET_CAST_OPERATORS(MeanPlaneFitImpl, tangentPlaneBasis)
 
         PONCA_FITTING_APIDOC_FINALIZE
         PONCA_MULTIARCH [[nodiscard]] inline FIT_RESULT finalize()
@@ -45,10 +49,30 @@ namespace Ponca
             {
                 if (Base::plane().isValid())
                     Base::m_eCurrentState = CONFLICT_ERROR_FOUND;
-                Base::setPlane(Base::m_sumN / Base::getWeightSum(), Base::barycenterLocal());
+
+                const VectorType n = (Base::m_sumN / Base::getWeightSum()).normalized();
+
+                Base::setPlane(n, Base::barycenterLocal());
+                m_planeBasis = Eigen::HouseholderQR<VectorType>(n).householderQ().transpose();
+                if (m_planeBasis.row(0).dot(n) < Scalar(0))
+                    m_planeBasis.template topRows<2>() *= Scalar(-1);
             }
             return Base::m_eCurrentState;
         }
+
+        PONCA_MULTIARCH inline VectorType worldToTangentPlane(const VectorType& _q, bool _isPositionVector = true) const
+        {
+            return m_planeBasis * Base::getNeighborFrame().convertToLocalBasis(_q, _isPositionVector);
+        }
+
+        PONCA_MULTIARCH inline VectorType tangentPlaneToWorld(const VectorType& _q, bool _isPositionVector = true) const
+        {
+            // The basis is from QR decomposition, we have Q^-1 = Q^T.
+            return Base::getNeighborFrame().convertToGlobalBasis(m_planeBasis.transpose() * _q, _isPositionVector);
+        }
+
+        PONCA_MULTIARCH inline MatrixType tangentPlaneBasisMat() const { return m_planeBasis; }
+
         PONCA_FITTING_IS_SIGNED(true)
     }; // class MeanPlaneFitImpl
 

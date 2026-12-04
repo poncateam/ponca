@@ -172,6 +172,32 @@ namespace Ponca
             return h_uv();
         }
 
+        PONCA_MULTIARCH inline void dh(Scalar u, Scalar v, Scalar& _dh_du, Scalar& _dh_dv) const
+        {
+            _dh_du = dh_du(u, v);
+            _dh_dv = dh_dv(u, v);
+        }
+
+        PONCA_MULTIARCH inline void dh(Scalar& _dh_du, Scalar& _dh_dv) const
+        {
+            dh(Scalar(0), Scalar(0), _dh_du, _dh_dv);
+        }
+
+        PONCA_MULTIARCH inline void d2h(Scalar u, Scalar v, Scalar& _dh_du, Scalar& _dh_dv, Scalar& _d2h_duu,
+                                        Scalar& _d2h_dvv, Scalar& _d2h_duv) const
+        {
+            dh(u, v, _dh_du, _dh_dv);
+
+            _d2h_duu = d2h_duu(u, v);
+            _d2h_dvv = d2h_dvv(u, v);
+            _d2h_duv = d2h_duv(u, v);
+        }
+
+        PONCA_MULTIARCH inline void d2h(Scalar& _dh_du, Scalar& _dh_dv, Scalar& _d2h_duu, Scalar& _d2h_dvv,
+                                        Scalar& _d2h_duv) const
+        {
+            d2h(0, 0, _dh_du, _dh_dv, _d2h_duu, _d2h_dvv, _d2h_duv);
+        }
         //! \brief Local tangent vector in the direction of \f$u\f$
         PONCA_MULTIARCH [[nodiscard]] inline VectorType heightTangentULocal(const VectorType& _localQ) const
         {
@@ -296,6 +322,33 @@ namespace Ponca
         PONCA_MULTIARCH [[nodiscard]] inline Scalar d2h_duv(Scalar u = Scalar(0), Scalar v = Scalar(0)) const
         {
             return h_uv();
+        }
+
+        PONCA_MULTIARCH inline void dh(Scalar u, Scalar v, Scalar& _dh_du, Scalar& _dh_dv) const
+        {
+            _dh_du = dh_du(u, v);
+            _dh_dv = dh_dv(u, v);
+        }
+
+        PONCA_MULTIARCH inline void dh(Scalar& _dh_du, Scalar& _dh_dv) const
+        {
+            dh(Scalar(0), Scalar(0), _dh_du, _dh_dv);
+        }
+
+        PONCA_MULTIARCH inline void d2h(Scalar u, Scalar v, Scalar& _dh_du, Scalar& _dh_dv, Scalar& _d2h_duu,
+                                        Scalar& _d2h_dvv, Scalar& _d2h_duv) const
+        {
+            dh(u, v, _dh_du, _dh_dv);
+
+            _d2h_duu = d2h_duu(u, v);
+            _d2h_dvv = d2h_dvv(u, v);
+            _d2h_duv = d2h_duv(u, v);
+        }
+
+        PONCA_MULTIARCH inline void d2h(Scalar& _dh_du, Scalar& _dh_dv, Scalar& _d2h_duu, Scalar& _d2h_dvv,
+                                        Scalar& _d2h_duv) const
+        {
+            d2h(0, 0, _dh_du, _dh_dv, _d2h_duu, _d2h_dvv, _d2h_duv);
         }
 
         //! \brief Local tangent vector in the direction of \f$u\f$

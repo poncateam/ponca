@@ -57,7 +57,7 @@ namespace Ponca
     template <typename Matrix2Derived>
     void FundamentalFormWeingartenEstimator<DataPoint, _NFilter, T>::weingartenMap(Matrix2Derived& w) const
     {
-        w = firstFundamentalForm().inverse() * secondFundamentalForm();
+        w = -firstFundamentalForm().inverse() * secondFundamentalForm();
     }
 
     template <class DataPoint, class _NFilter, typename T>
@@ -68,7 +68,7 @@ namespace Ponca
         Scalar E, F, G, L, M, N;
         Base::firstFundamentalFormComponents(E, F, G);
         Base::secondFundamentalFormComponents(L, M, N);
-        return (G * L - Scalar(2) * F * M + E * N) / (Scalar(2) * (E * G - F * F));
+        return -(G * L - Scalar(2) * F * M + E * N) / (Scalar(2) * (E * G - F * F));
     }
 
     template <class DataPoint, class _NFilter, typename T>
@@ -185,6 +185,14 @@ namespace Ponca
         const VectorType& _lq, bool _isPositionVector) const
     {
         return Base::getNeighborFrame().convertToGlobalBasis(m_tangentBasis * _lq, _isPositionVector);
+    }
+
+    template <class DataPoint, class _NFilter, int DiffType, typename T>
+        requires NORMAL_DERIVATIVE_WEINGARTEN_ESTIMATOR_REQUIREMENTS
+    typename NormalDerivativeWeingartenEstimator<DataPoint, _NFilter, DiffType, T>::MatrixType
+    NormalDerivativeWeingartenEstimator<DataPoint, _NFilter, DiffType, T>::tangentPlaneBasisMat() const
+    {
+        return m_tangentBasis.transpose();
     }
 
     namespace internal

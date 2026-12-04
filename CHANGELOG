@@ -1,5 +1,15 @@
 Ponca changelog
 
+Current head (TOOD)
+
+- API
+    - [fitting] Mean plane fit now provides a tangent plane
+    - [fitting] Add Primitive Gradient Tangent Plane (#xxx)
+    - [fitting] Remove quadratic requirements on heightfileds and add batch derivatives (#xxx)
+    - [fitting] Add WaveJet fits [Bérazi 2018] (#xxx)
+    - [fitting] FundamentalFormWeingartenEstimator curvature are now consistent with other estimatores (positive for outward normals on sphere) (#xxx)
+    - [fitting] Add bump weight kernel (#xxx)
+
 --------------------------------------------------------------------------------
 Current head (v.2.0.alpha4 RC)
 
